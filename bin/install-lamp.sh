@@ -184,8 +184,10 @@ cidr_host_pattern() {
 }
 
 # MariaDB server settings: a drop-in read after the distro's own files.
+# Debian and Ubuntu moved them from /etc/mysql to /etc/mariadb with
+# MariaDB 11.8 (Ubuntu 26.04 and later).
 db_conf_dir() {
-    for _d in /etc/mysql/mariadb.conf.d /etc/my.cnf.d; do
+    for _d in /etc/mariadb/mariadb.conf.d /etc/mysql/mariadb.conf.d /etc/my.cnf.d; do
         [ -d "$_d" ] && { echo "$_d"; return 0; }
     done
     return 1
@@ -431,7 +433,7 @@ ok "root password set, test database and anonymous users removed, $DB_ADMIN_USER
 # Where MariaDB listens. A drop-in named to sort after the distro's own
 # files (Debian's 50-server.cnf sets 127.0.0.1); Alpine also turns
 # networking off by default, so a LAN setup turns it back on.
-DB_CONF_DIR=$(db_conf_dir) || die "no MariaDB configuration directory (/etc/mysql/mariadb.conf.d or /etc/my.cnf.d)"
+DB_CONF_DIR=$(db_conf_dir) || die "no MariaDB configuration directory (/etc/mariadb/mariadb.conf.d, /etc/mysql/mariadb.conf.d or /etc/my.cnf.d)"
 if [ "$DB_REMOTE" = 1 ]; then
     root_write "$DB_CONF_DIR/99-$CONF_NAME.cnf" <<EOF
 # Written by install-lamp.sh: MariaDB reachable from the LAN ($LAN_SUBNET).
